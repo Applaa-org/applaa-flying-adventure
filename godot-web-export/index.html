@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flying Adventure</title>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+           
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        #gameCanvas {
+            border: 3px solid #ffd700;
+            border-radius: 12px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98D8E8 50%, #B0E0E6 100%);
+            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.4);
+            display: block;
+            margin: 20px auto;
+        }
+        h1 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-size: 36px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .info {
+            color: #ffffff;
+            font-size: 16px;
+            margin-bottom: 20px;
+            max-width: 600px;
+        }
+        .controls {
+            margin-top: 15px;
+            color: #ffffff;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        .wind-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #ffffff;
+            font-size: 16px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .upgrade-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #ffd700;
+        }
+        .upgrade-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: 2px solid #ffd700;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .upgrade-button:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: scale(1.05);
+        }
+        .upgrade-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .level-up {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            color: #ffd700;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            animation: levelUpPulse 2s ease-out;
+            pointer-events: none;
+        }
+        @keyframes levelUpPulse {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🐉 Flying Adventure</h1>
+        <div class="info">Ride a magical dragon to deliver packages across floating islands while battling sky beasts and mastering wind currents!</div>
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+        
+        <div class="hud">
+            <div>Score: <span id="score">0</span></div>
+            <div>Level: <span id="level">1</span></div>
+            <div>Stamina: <span id="stamina">100</span>%</div>
+            <div>Upgrade Points: <span id="upgradePoints">0</span></div>
+        </div>
+        
+        <div class="wind-indicator">
+            <div>Wind Direction</div>
+            <div id="windArrow">➡️</div>
+            <div>Strength: <span id="windStrength">50</span></div>
+        </div>
+        
+        <div class="upgrade-panel">
+            <div style="color: #ffd700; font-weight: bold; margin-bottom: 10px;">Upgrades</div>
+            <button class="upgrade-button" onclick="upgradeSpeed()">Speed (1 pt)</button>
+            <button class="upgrade-button" onclick="upgradeFire()">Fire (1 pt)</button>
+            <button class="upgrade-button" onclick="upgradeStamina()">Stamina (1 pt)</button>
+        </div>
+        
+        <div class="controls">
+            🎮 Controls: WASD/Arrow Keys to fly • Space to shoot fire • Collect packages • Battle sky beasts • Upgrade your dragon!
+        </div>
+        
+        <div id="levelUpMessage" class="level-up" style="display: none;"></div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game state
+        let score = 0;
+        let level = 1;
+        let experience = 0;
+        let upgradePoints = 0;
+        const canvasWidth = 1280;
+        const canvasHeight = 720;
+        
+        // Wind system
+        let windDirection = { x: 1, y: 0 };
+        let windStrength = 50;
+        let windChangeTimer = 0;
+        
+        // Dragon player
+        let dragon = {
+            x: 100,
+            y: 300,
+            width: 60,
+            height: 40,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 200,
+            fireDamage: 25,
+            stamina: 100,
+            maxStamina: 100,
+            speedLevel: 1,
+            fireLevel: 1,
+            staminaLevel: 1,
+            color: '#4a9eff',
+            rotation: 0
+        };
+        
+        // Game objects
+        let fireballs = [];
+        let packages = [];
+        let islands = [];
+        let enemies = [];
+        let particles = [];
+        
+        // Input handling
+        const keys = {};
+        let lastShot = 0;
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        // Initialize game objects
+        function initializeGame() {
+            // Create floating islands
+            islands = [
+                { x: 300, y: 400, width: 200, height: 40, hasPackage: true },
+                { x: 600, y: 300, width: 200, height: 40, hasPackage: true },
+                { x: 900, y: 450, width: 200, height: 40, hasPackage: true }
+            ];
+            
+            // Create sky beasts
+            enemies = [
+                { x: 400, y: 200, width: 35, height: 25, health: 50, maxHealth: 50, speed: 80, damage: 15, type: 'serpent', color: '#00ffff', behavior: 'patrol', direction: 1, patrolStart: 400, patrolDistance: 100 },
+                { x: 700, y: 250, width: 35, height: 25, health: 80, maxHealth: 80, speed: 120, damage: 20, type: 'gryphon', color: '#ff8800', behavior: 'chase', direction: -1, patrolStart: 700, patrolDistance: 100 },
+                { x: 1000, y: 350, width: 35, height: 25, health: 200, maxHealth: 200, speed: 60, damage: 30, type: 'shark', color: '#ff0000', behavior: 'territorial', direction: 1, patrolStart: 1000, patrolDistance: 100 }
+            ];
+            
+            // Spawn packages on islands
+            islands.forEach(island => {
+                if (island.hasPackage) {
+                    packages.push({
+                        x: island.x,
+                        y: island.y - 30,
+                        width: 20,
+                        height: 20,
+                        collected: false,
+                        targetIsland: island,
+                        glow: 0
+                    });
+                }
+            });
+        }
+        
+        function updateWind(deltaTime) {
+            windChangeTimer += deltaTime;
+            if (windChangeTimer >= 5) {
+                // Change wind direction and strength
+                const angle = Math.random() * Math.PI * 2;
+                windDirection.x = Math.cos(angle);
+                windDirection.y = Math.sin(angle);
+                windStrength = 20 + Math.random() * 80;
+                windChangeTimer = 0;
+                
+                // Update UI
+                updateWindIndicator();
+            }
+        }
+        
+        function updateWindIndicator() {
+            const arrow = document.getElementById('windArrow');
+            const strength = document.getElementById('windStrength');
+            
+            // Calculate arrow rotation
+            const angle = Math.atan2(windDirection.y, windDirection.x);
+            const arrows = ['➡️', '↗️', '⬆️', '↖️', '⬅️', '↙️', '⬇️', '↘️'];
+            const arrowIndex = Math.round((angle + Math.PI) / (Math.PI / 4)) % 8;
+            arrow.textContent = arrows[arrowIndex];
+            
+            strength.textContent = Math.round(windStrength);
+            
+            // Color based on strength
+            if (windStrength < 40) {
+                arrow.style.color = '#00ff00';
+            } else if (windStrength < 70) {
+                arrow.style.color = '#ffff00';
+            } else {
+                arrow.style.color = '#ff0000';
+            }
+        }
+        
+        function updateDragon(deltaTime) {
+            // Apply wind force
+            dragon.velocityX += windDirection.x * windStrength * deltaTime * 0.5;
+            dragon.velocityY += windDirection.y * windStrength * deltaTime * 0.5;
+            
+            // Handle input
+            if (keys['arrowleft'] || keys['a']) {
+                dragon.velocityX = -dragon.speed * (1 + dragon.speedLevel * 0.2);
+                dragon.rotation = -0.1;
+            } else if (keys['arrowright'] || keys['d']) {
+                dragon.velocityX = dragon.speed * (1 + dragon.speedLevel * 0.2);
+                dragon.rotation = 0.1;
+            } else {
+                dragon.velocityX *= 0.9;
+                dragon.rotation *= 0.9;
+            }
+            
+            if ((keys['arrowup'] || keys['w']) && dragon.stamina > 10) {
+                dragon.velocityY = -dragon.speed * 0.8;
+                dragon.stamina -= 15 * deltaTime * 60;
+                dragon.stamina = Math.max(0, dragon.stamina);
+            } else if (keys['arrowdown'] || keys['s']) {
+                dragon.velocityY = dragon.speed * 0.8;
+            } else {
+                dragon.velocityY *= 0.9;
+            }
+            
+            // Shoot fireball
+            if (keys[' '] && Date.now() - lastShot > 500 - (dragon.fireLevel * 100)) {
+                shootFireball();
+                lastShot = Date.now();
+            }
+            
+            // Update position
+            dragon.x += dragon.velocityX * deltaTime;
+            dragon.y += dragon.velocityY * deltaTime;
+            
+            // Regenerate stamina
+            if (!keys['arrowup'] && !keys['w'] && dragon.stamina < dragon.maxStamina) {
+                dragon.stamina += 10 * deltaTime * 60;
+                dragon.stamina = Math.min(dragon.maxStamina, dragon.stamina);
+            }
+            
+            // Keep dragon in bounds
+            dragon.x = Math.max(30, Math.min(canvasWidth - 30, dragon.x));
+            dragon.y = Math.max(30, Math.min(canvasHeight - 30, dragon.y));
+            
+            // Update UI
+            document.getElementById('stamina').textContent = Math.round(dragon.stamina);
+        }
+        
+        function shootFireball() {
+            fireballs.push({
+                x: dragon.x + 30,
+                y: dragon.y,
+                width: 16,
+                height: 16,
+                velocityX: 400,
+                velocityY: 0,
+                damage: dragon.fireDamage * dragon.fireLevel,
+                lifetime: 2
+            });
+        }
+        
+        function updateFireballs(deltaTime) {
+            fireballs = fireballs.filter(fireball => {
+                fireball.x += fireball.velocityX * deltaTime;
+                fireball.lifetime -= deltaTime;
+                
+                // Check collisions with enemies
+                for (let enemy of enemies) {
+                    if (enemy.health > 0 && checkCollision(fireball, enemy)) {
+                        enemy.health -= fireball.damage;
+                        if (enemy.health <= 0) {
+                            score += 50;
+                            experience += 100;
+                            checkLevelUp();
+                        }
+                        return false; // Remove fireball
+                    }
+                }
+                
+                return fireball.lifetime > 0 && fireball.x < canvasWidth;
+            });
+        }
+        
+        function updateEnemies(deltaTime) {
+            enemies.forEach(enemy => {
+                if (enemy.health <= 0) return;
+                
+                const dx = dragon.x - enemy.x;
+                const dy = dragon.y - enemy.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                switch(enemy.behavior) {
+                    case 'patrol':
+                        enemy.x += enemy.speed * enemy.direction * deltaTime;
+                        if (Math.abs(enemy.x - enemy.patrolStart) > enemy.patrolDistance) {
+                            enemy.direction *= -1;
+                        }
+                        break;
+                    case 'chase':
+                        if (distance < 200) {
+                            enemy.x += (dx / distance) * enemy.speed * deltaTime;
+                            enemy.y += (dy / distance) * enemy.speed * deltaTime;
+                        }
+                        break;
+                    case 'territorial':
+                        if (distance < 150) {
+                            enemy.x += (dx / distance) * enemy.speed * 1.2 * deltaTime;
+                            enemy.y += (dy / distance) * enemy.speed * 1.2 * deltaTime;
+                        }
+                        break;
+                }
+                
+                // Check collision with dragon
+                if (checkCollision(dragon, enemy)) {
+                    // Dragon takes damage (simplified for HTML version)
+                    dragon.stamina -= enemy.damage * deltaTime * 60;
+                    dragon.stamina = Math.max(0, dragon.stamina);
+                }
+            });
+        }
+        
+        function updatePackages(deltaTime) {
+            packages.forEach(package => {
+                if (package.collected) return;
+                
+                // Animate glow
+                package.glow = (package.glow + deltaTime * 3) % (Math.PI * 2);
+                
+                // Check collection
+                if (checkCollision(dragon, package)) {
+                    package.collected = true;
+                    score += 100;
+                    experience += 50;
+                    upgradePoints += 1;
+                    checkLevelUp();
+                    updateUI();
+                }
+            });
+        }
+        
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        function checkLevelUp() {
+            const expNeeded = level * 200;
+            if (experience >= expNeeded) {
+                level++;
+                experience -= expNeeded;
+                showLevelUpMessage();
+                updateUI();
+            }
+        }
+        
+        function showLevelUpMessage() {
+            const message = document.getElementById('levelUpMessage');
+            message.textContent = `LEVEL ${level}!`;
+            message.style.display = 'block';
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 2000);
+        }
+        
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('upgradePoints').textContent = upgradePoints;
+        }
+        
+        function upgradeSpeed() {
+            if (upgradePoints > 0) {
+                upgradePoints--;
+                dragon.speedLevel++;
+                updateUI();
+            }
+        }
+        
+        function upgradeFire() {
+            if (upgradePoints > 0) {
+                upgradePoints--;
+                dragon.fireLevel++;
+                updateUI();
+            }
+        }
+        
+        function upgradeStamina() {
+            if (upgradePoints > 0) {
+                upgradePoints--;
+                dragon.staminaLevel++;
+                dragon.maxStamina += 20;
+                dragon.stamina = dragon.maxStamina;
+                updateUI();
+            }
+        }
+        
+        function render() {
+            // Clear canvas with sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(0.5, '#98D8E8');
+            gradient.addColorStop(1, '#B0E0E6');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+            
+            // Draw clouds (simple background)
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            for (let i = 0; i < 5; i++) {
+                const x = (i * 250 + Date.now() * 0.01) % (canvasWidth + 100) - 50;
+                const y = 100 + i * 80;
+                ctx.beginPath();
+                ctx.arc(x, y, 40, 0, Math.PI * 2);
+                ctx.arc(x + 30, y, 35, 0, Math.PI * 2);
+                ctx.arc(x - 30, y, 35, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Draw floating islands
+            islands.forEach(island => {
+                ctx.fillStyle = '#4a7c4e';
+                ctx.fillRect(island.x - island.width/2, island.y, island.width, island.height);
+                ctx.strokeStyle = '#2d5a2f';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(island.x - island.width/2, island.y, island.width, island.height);
+            });
+            
+            // Draw packages
+            packages.forEach(package => {
+                if (package.collected) return;
+                
+                // Glow effect
+                const glowSize = 25 + Math.sin(package.glow) * 5;
+                ctx.fillStyle = `rgba(255, 215, 0, ${0.3 + Math.sin(package.glow) * 0.2})`;
+                ctx.beginPath();
+                ctx.arc(package.x, package.y, glowSize, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Package
+                ctx.fillStyle = '#ffd700';
+                ctx.fillRect(package.x - 10, package.y - 10, 20, 20);
+                ctx.strokeStyle = '#ff8800';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(package.x - 10, package.y - 10, 20, 20);
+            });
+            
+            // Draw enemies
+            enemies.forEach(enemy => {
+                if (enemy.health <= 0) return;
+                
+                ctx.fillStyle = enemy.color;
+                ctx.fillRect(enemy.x - enemy.width/2, enemy.y - enemy.height/2, enemy.width, enemy.height);
+                
+                // Health bar
+                const healthPercent = enemy.health / enemy.maxHealth;
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(enemy.x - 20, enemy.y - enemy.height/2 - 10, 40, 4);
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(enemy.x - 20, enemy.y - enemy.height/2 - 10, 40 * healthPercent, 4);
+            });
+            
+            // Draw fireballs
+            fireballs.forEach(fireball => {
+                ctx.fillStyle = '#ff6600';
+                ctx.beginPath();
+                ctx.arc(fireball.x, fireball.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Fire trail
+                ctx.fillStyle = 'rgba(255, 100, 0, 0.5)';
+                ctx.beginPath();
+                ctx.arc(fireball.x - 10, fireball.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            // Draw dragon
+            ctx.save();
+            ctx.translate(dragon.x, dragon.y);
+            ctx.rotate(dragon.rotation);
+            
+            // Dragon body
+            ctx.fillStyle = dragon.color;
+            ctx.fillRect(-30, -20, 60, 40);
+            
+            // Dragon wings
+            ctx.fillStyle = 'rgba(74, 158, 255, 0.7)';
+            ctx.beginPath();
+            ctx.moveTo(-30, 0);
+            ctx.lineTo(-50, -15);
+            ctx.lineTo(-45, 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(30, 0);
+            ctx.lineTo(50, -15);
+            ctx.lineTo(45, 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // Draw stamina bar above dragon
+            const staminaPercent = dragon.stamina / dragon.maxStamina;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(dragon.x - 25, dragon.y - 35, 50, 6);
+            ctx.fillStyle = staminaPercent > 0.3 ? '#00ff00' : '#ff0000';
+            ctx.fillRect(dragon.x - 25, dragon.y - 35, 50 * staminaPercent, 6);
+        }
+        
+        let lastTime = 0;
+        function gameLoop(currentTime) {
+            const deltaTime = (currentTime - lastTime) / 1000;
+            lastTime = currentTime;
+            
+            updateWind(deltaTime);
+            updateDragon(deltaTime);
+            updateFireballs(deltaTime);
+            updateEnemies(deltaTime);
+            updatePackages(deltaTime);
+            render();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Initialize and start game
+        initializeGame();
+        updateUI();
+        updateWindIndicator();
+        gameLoop(0);
+        
+        console.log('🐉 Flying Adventure loaded successfully!');
+    </script>
+</body>
+</html>

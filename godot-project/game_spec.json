@@ -1,0 +1,127 @@
+{
+  "game": {
+    "name": "Flying Adventure",
+    "type": "2D",
+    "description": "Ride a small dragon to deliver magical packages while avoiding sky beasts. Master wind currents and upgrade your dragon's abilities.",
+    "genre": "action",
+    "version": "1.0.0"
+  },
+  "settings": {
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "resizable": true,
+      "fullscreen": false
+    },
+    "physics": {
+      "enabled": true
+    },
+    "rendering": {}
+  },
+  "features": {
+    "dragon_flying_physics": true,
+    "wind_direction_system": true,
+    "upgradable_dragons": {
+      "speed": true,
+      "fire": true,
+      "stamina": true
+    },
+    "floating_islands": true,
+    "dragon_battles": true,
+    "dodge_mechanics": true
+  },
+  "scenes": [
+    "Main.tscn",
+    "Dragon.tscn",
+    "SkyBeast.tscn",
+    "Package.tscn",
+    "FloatingIsland.tscn",
+    "Fireball.tscn"
+  ],
+  "assets": {
+    "sprites": [
+      {
+        "name": "dragon",
+        "path": "res://assets/sprites/dragon.png",
+        "type": "character"
+      },
+      {
+        "name": "sky_serpent",
+        "path": "res://assets/sprites/sky_serpent.png",
+        "type": "enemy"
+      },
+      {
+        "name": "storm_gryphon",
+        "path": "res://assets/sprites/storm_gryphon.png",
+        "type": "enemy"
+      },
+      {
+        "name": "cloud_shark",
+        "path": "res://assets/sprites/cloud_shark.png",
+        "type": "boss"
+      },
+      {
+        "name": "package",
+        "path": "res://assets/sprites/package.png",
+        "type": "item"
+      },
+      {
+        "name": "floating_island",
+        "path": "res://assets/sprites/floating_island.png",
+        "type": "platform"
+      },
+      {
+        "name": "fire_ball",
+        "path": "res://assets/sprites/fire_ball.png",
+        "type": "projectile"
+      }
+    ],
+    "sounds": [
+      {
+        "name": "dragon_roar",
+        "path": "res://assets/sounds/dragon_roar.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "fire_breath",
+        "path": "res://assets/sounds/fire_breath.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "wind_gust",
+        "path": "res://assets/sounds/wind_gust.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "package_pickup",
+        "path": "res://assets/sounds/package_pickup.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "enemy_hit",
+        "path": "res://assets/sounds/enemy_hit.wav",
+        "type": "sfx"
+      }
+    ],
+    "music": [
+      {
+        "name": "sky_theme",
+        "path": "res://assets/music/sky_theme.ogg"
+      },
+      {
+        "name": "battle_theme",
+        "path": "res://assets/music/battle_theme.ogg"
+      }
+    ]
+  },
+  "scripts": [
+    "Dragon.gd",
+    "WindSystem.gd",
+    "SkyBeast.gd",
+    "Package.gd",
+    "FloatingIsland.gd",
+    "Fireball.gd",
+    "Main.gd",
+    "GameUI.gd"
+  ]
+}

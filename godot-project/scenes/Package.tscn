@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3 uid="uid://package_scene"]
+
+[ext_resource type="Script" path="res://scripts/Package.gd" id="1_package"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(20, 20)
+
+[node name="Package" type="Area2D"]
+script = ExtResource("1_package")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1, 0.843137, 0, 1)
+scale = Vector2(0.8, 0.8)
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 0.843137, 0, 0.5)
+scale = Vector2(1.5, 1.5)
+
+[node name="PickupArea" type="Area2D" parent="."]
+
+[node name="PickupShape" type="CollisionShape2D" parent="PickupArea"]
+shape = SubResource("RectangleShape2D_1")
