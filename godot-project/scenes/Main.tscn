@@ -1,9 +1,8 @@
-[gd_scene load_steps=8 format=3 uid="uid://main_scene_enhanced"]
+[gd_scene load_steps=6 format=3 uid="uid://main_scene"]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/WindSystem.gd" id="2_wind"]
 [ext_resource type="Script" path="res://scripts/GameUI.gd" id="3_ui"]
-[ext_resource type="Script" path="res://scripts/LevelManager.gd" id="4_level_manager"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(1280, 50)
@@ -26,30 +25,6 @@ scale = 0.5
 scale_random = 0.2
 color = Color(1, 1, 1, 0.2)
 color_ramp = null
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
-bg_color = Color(0.2, 0.2, 0.2, 0.8)
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.843137, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
-bg_color = Color(0.1, 0.1, 0.1, 0.9)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.843137, 0, 1)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -87,8 +62,27 @@ color_ramp = null
 modulate = Color(0, 1, 0, 0.8)
 scale = Vector2(0.5, 0.5)
 
-[node name="LevelManager" type="Node2D" parent="."]
-script = ExtResource("4_level_manager")
+[node name="Islands" type="Node2D" parent="."]
+
+[node name="Island1" parent="Islands" instance=ExtResource("FloatingIsland_tscn")]
+position = Vector2(300, 400)
+
+[node name="Island2" parent="Islands" instance=ExtResource("FloatingIsland_tscn")]
+position = Vector2(600, 300)
+
+[node name="Island3" parent="Islands" instance=ExtResource("FloatingIsland_tscn")]
+position = Vector2(900, 450)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="SkyBeast1" parent="Enemies" instance=ExtResource("SkyBeast_tscn")]
+position = Vector2(400, 200)
+
+[node name="SkyBeast2" parent="Enemies" instance=ExtResource("SkyBeast_tscn")]
+position = Vector2(700, 250)
+
+[node name="SkyBeast3" parent="Enemies" instance=ExtResource("SkyBeast_tscn")]
+position = Vector2(1000, 350)
 
 [node name="Ground" type="StaticBody2D" parent="."]
 
@@ -99,478 +93,87 @@ position = Vector2(640, 625)
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("3_ui")
 
-[node name="HUD" type="Control" parent="UI"]
-offset_right = 1280.0
-offset_bottom = 720.0
-
-[node name="ScoreLabel" type="Label" parent="UI/HUD"]
+[node name="ScoreLabel" type="Label" parent="UI"]
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 200.0
 offset_bottom = 50.0
-theme_override_font_sizes/font_size = 24
 text = "Score: 0"
+theme_override_font_sizes/font_size = 24
 
-[node name="LevelLabel" type="Label" parent="UI/HUD"]
+[node name="StaminaBar" type="ProgressBar" parent="UI"]
 offset_left = 20.0
-offset_top = 55.0
+offset_top = 60.0
 offset_right = 200.0
 offset_bottom = 80.0
-theme_override_font_sizes/font_size = 20
-text = "Level 1"
+value = 100.0
 
-[node name="LevelNameLabel" type="Label" parent="UI/HUD"]
+[node name="HealthBar" type="ProgressBar" parent="UI"]
 offset_left = 20.0
-offset_top = 85.0
-offset_right = 300.0
+offset_top = 90.0
+offset_right = 200.0
 offset_bottom = 110.0
-theme_override_font_sizes/font_size = 18
-text = "Sky Meadows"
-
-[node name="StaminaBar" type="ProgressBar" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 120.0
-offset_right = 200.0
-offset_bottom = 140.0
 value = 100.0
 
-[node name="HealthBar" type="ProgressBar" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 150.0
-offset_right = 200.0
-offset_bottom = 170.0
-value = 100.0
-
-[node name="WindIndicator" type="Control" parent="UI/HUD"]
+[node name="WindIndicator" type="Control" parent="UI"]
 offset_left = 1100.0
 offset_top = 20.0
 offset_right = 1260.0
 offset_bottom = 100.0
 
-[node name="WindArrow" type="Sprite2D" parent="UI/HUD/WindIndicator"]
+[node name="WindArrow" type="Sprite2D" parent="UI/WindIndicator"]
 position = Vector2(80, 40)
 modulate = Color(0, 1, 0, 0.8)
 scale = Vector2(0.5, 0.5)
 
-[node name="WindStrengthLabel" type="Label" parent="UI/HUD/WindIndicator"]
+[node name="WindStrengthLabel" type="Label" parent="UI/WindIndicator"]
 offset_left = 20.0
 offset_top = 70.0
 offset_right = 140.0
 offset_bottom = 90.0
-theme_override_font_sizes/font_size = 16
 text = "Wind: 50"
+theme_override_font_sizes/font_size = 16
 
-[node name="UpgradePanel" type="Panel" parent="UI/HUD"]
+[node name="UpgradePanel" type="Control" parent="UI"]
 offset_left = 20.0
-offset_top = 480.0
+offset_top = 500.0
 offset_right = 250.0
 offset_bottom = 680.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_1")
 
-[node name="UpgradeTitle" type="Label" parent="UI/HUD/UpgradePanel"]
+[node name="SpeedButton" type="Button" parent="UI/UpgradePanel"]
 offset_left = 10.0
 offset_top = 10.0
-offset_right = 240.0
-offset_bottom = 35.0
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "Dragon Upgrades"
-horizontal_alignment = 1
-
-[node name="UpgradePointsLabel" type="Label" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 40.0
-offset_right = 240.0
-offset_bottom = 65.0
-theme_override_font_sizes/font_size = 16
-text = "Upgrade Points: 0"
-horizontal_alignment = 1
-
-[node name="SpeedButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 75.0
-offset_right = 230.0
-offset_bottom = 115.0
-text = "Speed (1 pt)"
-
-[node name="FireButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 125.0
-offset_right = 230.0
-offset_bottom = 165.0
-text = "Fire Power (1 pt)"
-
-[node name="StaminaButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 175.0
-offset_right = 230.0
-offset_bottom = 215.0
-text = "Stamina (1 pt)"
-
-[node name="HealthButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 225.0
-offset_right = 230.0
-offset_bottom = 265.0
-text = "Health (1 pt)"
-
-[node name="LevelUpMessage" type="Label" parent="UI/HUD"]
-offset_left = 540.0
-offset_top = 300.0
-offset_right = 740.0
-offset_bottom = 400.0
-theme_override_font_sizes/font_size = 48
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "LEVEL UP!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="LevelCompletePanel" type="Panel" parent="UI"]
-visible = false
-offset_left = 390.0
-offset_top = 200.0
-offset_right = 890.0
-offset_bottom = 520.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_2")
-
-[node name="CompleteTitle" type="Label" parent="UI/LevelCompletePanel"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 480.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 36
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "Level Complete!"
-horizontal_alignment = 1
-
-[node name="CompleteMessage" type="Label" parent="UI/LevelCompletePanel"]
-offset_left = 20.0
-offset_top = 100.0
-offset_right = 480.0
-offset_bottom = 150.0
-theme_override_font_sizes/font_size = 20
-text = "Great job delivering packages!"
-horizontal_alignment = 1
-
-[node name="NextLevelButton" type="Button" parent="UI/LevelCompletePanel"]
-offset_left = 150.0
-offset_top = 200.0
-offset_right = 350.0
-offset_bottom = 250.0
-text = "Next Level"
-
-[node name="GameCompletePanel" type="Panel" parent="UI"]
-visible = false
-offset_left = 340.0
-offset_top = 150.0
-offset_right = 940.0
-offset_bottom = 570.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_2")
-
-[node name="GameCompleteTitle" type="Label" parent="UI/GameCompletePanel"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 580.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 42
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "Game Complete!"
-horizontal_alignment = 1
-
-[node name="GameCompleteMessage" type="Label" parent="UI/GameCompletePanel"]
-offset_left = 20
-<applaa-write path="godot-project/scenes/Main.tscn" description="Enhanced main scene with multi-level system">
-[gd_scene load_steps=8 format=3 uid="uid://main_scene_enhanced"]
-
-[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
-[ext_resource type="Script" path="res://scripts/WindSystem.gd" id="2_wind"]
-[ext_resource type="Script" path="res://scripts/GameUI.gd" id="3_ui"]
-[ext_resource type="Script" path="res://scripts/LevelManager.gd" id="4_level_manager"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
-size = Vector2(1280, 50)
-
-[sub_resource type="CPUParticles2D" id="CPUParticles2D_1"]
-amount = 50
-lifetime = 3.0
-direction = 0.0
-spread = 0.0
-initial_velocity_min = 50.0
-initial_velocity_max = 100.0
-angular_velocity = 0.0
-orbit_velocity = 0.0
-orbit_radial_accel = 0.0
-orbit_tangential_accel = 0.0
-radial_accel = 0.0
-tangential_accel = 0.0
-damping = 0.0
-scale = 0.5
-scale_random = 0.2
-color = Color(1, 1, 1, 0.2)
-color_ramp = null
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
-bg_color = Color(0.2, 0.2, 0.2, 0.8)
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.843137, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
-bg_color = Color(0.1, 0.1, 0.1, 0.9)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.843137, 0, 1)
-
-[node name="Main" type="Node2D"]
-script = ExtResource("1_main")
-
-[node name="Dragon" parent="." instance=ExtResource("Dragon_tscn")]
-position = Vector2(100, 300)
-
-[node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(640, 360)
-
-[node name="WindSystem" type="Node2D" parent="."]
-script = ExtResource("2_wind")
-position = Vector2(100, 100)
-
-[node name="WindParticles" type="CPUParticles2D" parent="WindSystem"]
-amount = 30
-lifetime = 2.0
-direction = 0.0
-spread = 0.0
-initial_velocity_min = 30.0
-initial_velocity_max = 60.0
-angular_velocity = 0.0
-orbit_velocity = 0.0
-orbit_radial_accel = 0.0
-orbit_tangential_accel = 0.0
-radial_accel = 0.0
-tangential_accel = 0.0
-damping = 0.0
-scale = 0.3
-scale_random = 0.1
-color = Color(1, 1, 1, 0.3)
-color_ramp = null
-
-[node name="WindArrow" type="Sprite2D" parent="WindSystem"]
-modulate = Color(0, 1, 0, 0.8)
-scale = Vector2(0.5, 0.5)
-
-[node name="LevelManager" type="Node2D" parent="."]
-script = ExtResource("4_level_manager")
-
-[node name="Ground" type="StaticBody2D" parent="."]
-
-[node name="GroundShape" type="CollisionShape2D" parent="Ground"]
-shape = SubResource("RectangleShape2D_1")
-position = Vector2(640, 625)
-
-[node name="UI" type="CanvasLayer" parent="."]
-script = ExtResource("3_ui")
-
-[node name="HUD" type="Control" parent="UI"]
-offset_right = 1280.0
-offset_bottom = 720.0
-
-[node name="ScoreLabel" type="Label" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 200.0
+offset_right = 220.0
 offset_bottom = 50.0
-theme_override_font_sizes/font_size = 24
-text = "Score: 0"
+text = "Upgrade Speed (1 pt)"
 
-[node name="LevelLabel" type="Label" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 55.0
-offset_right = 200.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 20
-text = "Level 1"
-
-[node name="LevelNameLabel" type="Label" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 85.0
-offset_right = 300.0
-offset_bottom = 110.0
-theme_override_font_sizes/font_size = 18
-text = "Sky Meadows"
-
-[node name="StaminaBar" type="ProgressBar" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 120.0
-offset_right = 200.0
-offset_bottom = 140.0
-value = 100.0
-
-[node name="HealthBar" type="ProgressBar" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 150.0
-offset_right = 200.0
-offset_bottom = 170.0
-value = 100.0
-
-[node name="WindIndicator" type="Control" parent="UI/HUD"]
-offset_left = 1100.0
-offset_top = 20.0
-offset_right = 1260.0
+[node name="FireButton" type="Button" parent="UI/UpgradePanel"]
+offset_left = 10.0
+offset_top = 60.0
+offset_right = 220.0
 offset_bottom = 100.0
+text = "Upgrade Fire (1 pt)"
 
-[node name="WindArrow" type="Sprite2D" parent="UI/HUD/WindIndicator"]
-position = Vector2(80, 40)
-modulate = Color(0, 1, 0, 0.8)
-scale = Vector2(0.5, 0.5)
-
-[node name="WindStrengthLabel" type="Label" parent="UI/HUD/WindIndicator"]
-offset_left = 20.0
-offset_top = 70.0
-offset_right = 140.0
-offset_bottom = 90.0
-theme_override_font_sizes/font_size = 16
-text = "Wind: 50"
-
-[node name="UpgradePanel" type="Panel" parent="UI/HUD"]
-offset_left = 20.0
-offset_top = 480.0
-offset_right = 250.0
-offset_bottom = 680.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_1")
-
-[node name="UpgradeTitle" type="Label" parent="UI/HUD/UpgradePanel"]
+[node name="StaminaButton" type="Button" parent="UI/UpgradePanel"]
 offset_left = 10.0
-offset_top = 10.0
-offset_right = 240.0
-offset_bottom = 35.0
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "Dragon Upgrades"
-horizontal_alignment = 1
+offset_top = 110.0
+offset_right = 220.0
+offset_bottom = 150.0
+text = "Upgrade Stamina (1 pt)"
 
-[node name="UpgradePointsLabel" type="Label" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 40.0
-offset_right = 240.0
-offset_bottom = 65.0
-theme_override_font_sizes/font_size = 16
+[node name="LevelLabel" type="Label" parent="UI"]
+offset_left = 600.0
+offset_top = 50.0
+offset_right = 800.0
+offset_bottom = 100.0
+text = "Level 1"
+theme_override_font_sizes/font_size = 32
+modulate = Color(1, 0.843137, 0, 0)
+
+[node name="UpgradePointsLabel" type="Label" parent="UI"]
+offset_left = 20.0
+offset_top = 170.0
+offset_right = 200.0
+offset_bottom = 200.0
 text = "Upgrade Points: 0"
-horizontal_alignment = 1
-
-[node name="SpeedButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 75.0
-offset_right = 230.0
-offset_bottom = 115.0
-text = "Speed (1 pt)"
-
-[node name="FireButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 125.0
-offset_right = 230.0
-offset_bottom = 165.0
-text = "Fire Power (1 pt)"
-
-[node name="StaminaButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 175.0
-offset_right = 230.0
-offset_bottom = 215.0
-text = "Stamina (1 pt)"
-
-[node name="HealthButton" type="Button" parent="UI/HUD/UpgradePanel"]
-offset_left = 10.0
-offset_top = 225.0
-offset_right = 230.0
-offset_bottom = 265.0
-text = "Health (1 pt)"
-
-[node name="LevelUpMessage" type="Label" parent="UI/HUD"]
-offset_left = 540.0
-offset_top = 300.0
-offset_right = 740.0
-offset_bottom = 400.0
-theme_override_font_sizes/font_size = 48
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "LEVEL UP!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="LevelCompletePanel" type="Panel" parent="UI"]
-visible = false
-offset_left = 390.0
-offset_top = 200.0
-offset_right = 890.0
-offset_bottom = 520.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_2")
-
-[node name="CompleteTitle" type="Label" parent="UI/LevelCompletePanel"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 480.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 36
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "Level Complete!"
-horizontal_alignment = 1
-
-[node name="CompleteMessage" type="Label" parent="UI/LevelCompletePanel"]
-offset_left = 20.0
-offset_top = 100.0
-offset_right = 480.0
-offset_bottom = 150.0
-theme_override_font_sizes/font_size = 20
-text = "Great job delivering packages!"
-horizontal_alignment = 1
-
-[node name="NextLevelButton" type="Button" parent="UI/LevelCompletePanel"]
-offset_left = 150.0
-offset_top = 200.0
-offset_right = 350.0
-offset_bottom = 250.0
-text = "Next Level"
-
-[node name="GameCompletePanel" type="Panel" parent="UI"]
-visible = false
-offset_left = 340.0
-offset_top = 150.0
-offset_right = 940.0
-offset_bottom = 570.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_2")
-
-[node name="GameCompleteTitle" type="Label" parent="UI/GameCompletePanel"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 580.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 42
-theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
-text = "Game Complete!"
-horizontal_alignment = 1
-
-[node name="GameCompleteMessage" type="Label" parent="UI/GameCompletePanel"]
-offset_left = 20.0
-offset_top = 100.0
-offset_right = 580.0
-offset_bottom = 150.0
-theme_override_font_sizes/font_size = 20
-text = "Congratulations! You've completed all levels!"
-horizontal_alignment = 1
-
-[node name="RestartButton" type="Button" parent="UI/GameCompletePanel"]
-offset_left = 200.0
-offset_top = 250.0
-offset_right = 400.0
-offset_bottom = 300.0
-text = "Restart Game"
+theme_override_font_sizes/font_size = 18
