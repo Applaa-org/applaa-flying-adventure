@@ -1,30 +1,15 @@
-[gd_scene load_steps=6 format=3 uid="uid://main_scene"]
+[gd_scene load_steps=8 format=3 uid="uid://enhanced_main_scene"]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/WindSystem.gd" id="2_wind"]
-[ext_resource type="Script" path="res://scripts/GameUI.gd" id="3_ui"]
+[ext_resource type="Script" path="res://scripts/EnhancedUI.gd" id="3_ui"]
+[ext_resource type="Script" path="res://scripts/LevelManager.gd" id="4_level_manager"]
+[ext_resource type="PackedScene" uid="uid://level1_scene" path="res://scenes/Level1.tscn" id="5_level1"]
+[ext_resource type="PackedScene" uid="uid://level2_scene" path="res://scenes/Level2.tscn" id="6_level2"]
+[ext_resource type="PackedScene" uid="uid://level3_scene" path="res://scenes/Level3.tscn" id="7_level3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(1280, 50)
-
-[sub_resource type="CPUParticles2D" id="CPUParticles2D_1"]
-amount = 50
-lifetime = 3.0
-direction = 0.0
-spread = 0.0
-initial_velocity_min = 50.0
-initial_velocity_max = 100.0
-angular_velocity = 0.0
-orbit_velocity = 0.0
-orbit_radial_accel = 0.0
-orbit_tangential_accel = 0.0
-radial_accel = 0.0
-tangential_accel = 0.0
-damping = 0.0
-scale = 0.5
-scale_random = 0.2
-color = Color(1, 1, 1, 0.2)
-color_ramp = null
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -62,27 +47,9 @@ color_ramp = null
 modulate = Color(0, 1, 0, 0.8)
 scale = Vector2(0.5, 0.5)
 
-[node name="Islands" type="Node2D" parent="."]
-
-[node name="Island1" parent="Islands" instance=ExtResource("FloatingIsland_tscn")]
-position = Vector2(300, 400)
-
-[node name="Island2" parent="Islands" instance=ExtResource("FloatingIsland_tscn")]
-position = Vector2(600, 300)
-
-[node name="Island3" parent="Islands" instance=ExtResource("FloatingIsland_tscn")]
-position = Vector2(900, 450)
-
-[node name="Enemies" type="Node2D" parent="."]
-
-[node name="SkyBeast1" parent="Enemies" instance=ExtResource("SkyBeast_tscn")]
-position = Vector2(400, 200)
-
-[node name="SkyBeast2" parent="Enemies" instance=ExtResource("SkyBeast_tscn")]
-position = Vector2(700, 250)
-
-[node name="SkyBeast3" parent="Enemies" instance=ExtResource("SkyBeast_tscn")]
-position = Vector2(1000, 350)
+[node name="LevelManager" type="Node2D" parent="."]
+script = ExtResource("4_level_manager")
+levels = Array[PackedScene]([ExtResource("5_level1"), ExtResource("6_level2"), ExtResource("7_level3")])
 
 [node name="Ground" type="StaticBody2D" parent="."]
 
@@ -93,87 +60,138 @@ position = Vector2(640, 625)
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("3_ui")
 
-[node name="ScoreLabel" type="Label" parent="UI"]
+[node name="HUD" type="Control" parent="UI"]
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD"]
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 200.0
 offset_bottom = 50.0
-text = "Score: 0"
 theme_override_font_sizes/font_size = 24
+text = "Score: 0"
 
-[node name="StaminaBar" type="ProgressBar" parent="UI"]
+[node name="LevelLabel" type="Label" parent="UI/HUD"]
 offset_left = 20.0
-offset_top = 60.0
+offset_top = 55.0
 offset_right = 200.0
 offset_bottom = 80.0
-value = 100.0
+theme_override_font_sizes/font_size = 20
+text = "Level 1"
 
-[node name="HealthBar" type="ProgressBar" parent="UI"]
+[node name="HealthBar" type="ProgressBar" parent="UI/HUD"]
 offset_left = 20.0
 offset_top = 90.0
 offset_right = 200.0
 offset_bottom = 110.0
 value = 100.0
 
-[node name="WindIndicator" type="Control" parent="UI"]
+[node name="StaminaBar" type="ProgressBar" parent="UI/HUD"]
+offset_left = 20.0
+offset_top = 120.0
+offset_right = 200.0
+offset_bottom = 140.0
+value = 100.0
+
+[node name="LevelProgress" type="ProgressBar" parent="UI/HUD"]
+offset_left = 20.0
+offset_top = 150.0
+offset_right = 200.0
+offset_bottom = 170.0
+value = 0.0
+
+[node name="WindIndicator" type="Control" parent="UI/HUD"]
 offset_left = 1100.0
 offset_top = 20.0
 offset_right = 1260.0
 offset_bottom = 100.0
 
-[node name="WindArrow" type="Sprite2D" parent="UI/WindIndicator"]
+[node name="WindArrow" type="Sprite2D" parent="UI/HUD/WindIndicator"]
 position = Vector2(80, 40)
 modulate = Color(0, 1, 0, 0.8)
 scale = Vector2(0.5, 0.5)
 
-[node name="WindStrengthLabel" type="Label" parent="UI/WindIndicator"]
+[node name="WindStrengthLabel" type="Label" parent="UI/HUD/WindIndicator"]
 offset_left = 20.0
 offset_top = 70.0
 offset_right = 140.0
 offset_bottom = 90.0
-text = "Wind: 50"
 theme_override_font_sizes/font_size = 16
+text = "Wind: 50"
 
-[node name="UpgradePanel" type="Control" parent="UI"]
+[node name="UpgradePanel" type="Control" parent="UI/HUD"]
 offset_left = 20.0
 offset_top = 500.0
 offset_right = 250.0
-offset_bottom = 680.0
+offset_bottom = 700.0
 
-[node name="SpeedButton" type="Button" parent="UI/UpgradePanel"]
+[node name="SpeedButton" type="Button" parent="UI/HUD/UpgradePanel"]
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 220.0
 offset_bottom = 50.0
 text = "Upgrade Speed (1 pt)"
 
-[node name="FireButton" type="Button" parent="UI/UpgradePanel"]
+[node name="FireButton" type="Button" parent="UI/HUD/UpgradePanel"]
 offset_left = 10.0
 offset_top = 60.0
 offset_right = 220.0
 offset_bottom = 100.0
 text = "Upgrade Fire (1 pt)"
 
-[node name="StaminaButton" type="Button" parent="UI/UpgradePanel"]
+[node name="StaminaButton" type="Button" parent="UI/HUD/UpgradePanel"]
 offset_left = 10.0
 offset_top = 110.0
 offset_right = 220.0
 offset_bottom = 150.0
 text = "Upgrade Stamina (1 pt)"
 
-[node name="LevelLabel" type="Label" parent="UI"]
-offset_left = 600.0
-offset_top = 50.0
-offset_right = 800.0
-offset_bottom = 100.0
-text = "Level 1"
-theme_override_font_sizes/font_size = 32
-modulate = Color(1, 0.843137, 0, 0)
-
-[node name="UpgradePointsLabel" type="Label" parent="UI"]
-offset_left = 20.0
-offset_top = 170.0
-offset_right = 200.0
+[node name="HealthButton" type="Button" parent="UI/HUD/UpgradePanel"]
+offset_left = 10.0
+offset_top = 160.0
+offset_right = 220.0
 offset_bottom = 200.0
-text = "Upgrade Points: 0"
+text = "Upgrade Health (1 pt)"
+
+[node name="UpgradePointsLabel" type="Label" parent="UI/HUD"]
+offset_left = 20.0
+offset_top = 470.0
+offset_right = 200.0
+offset_bottom = 495.0
 theme_override_font_sizes/font_size = 18
+text = "Upgrade Points: 0"
+
+[node name="LevelCompletePanel" type="Control" parent="UI"]
+offset_left = 390.0
+offset_top = 210.0
+offset_right = 890.0
+offset_bottom = 510.0
+modulate = Color(1, 1, 1, 0)
+
+[node name="Panel" type="Panel" parent="UI/LevelCompletePanel"]
+offset_right = 500.0
+offset_bottom = 300.0
+
+[node name="TitleLabel" type="Label" parent="UI/LevelCompletePanel"]
+offset_left = 100.0
+offset_top = 30.0
+offset_right = 400.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 32
+text = "Level Complete!"
+horizontal_alignment = 1
+
+[node name="NextLevelButton" type="Button" parent="UI/LevelCompletePanel"]
+offset_left = 150.0
+offset_top = 120.0
+offset_right = 350.0
+offset_bottom = 170.0
+text = "Next Level"
+
+[node name="RestartLevelButton" type="Button" parent="UI/LevelCompletePanel"]
+offset_left = 150.0
+offset_top = 180.0
+offset_right = 350.0
+offset_bottom = 230.0
+text = "Restart Level"

@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Flying Adventure</title>
+    <title>Flying Adventure - Multi-Level Dragon Game</title>
     <meta charset="UTF-8">
     <style>
         * {
             margin: 0;
-           
             padding: 0;
             box-sizing: border-box;
         }
@@ -53,15 +52,41 @@
             padding: 10px;
             border-radius: 8px;
         }
+        
+        /* Enhanced HUD */
         .hud {
             position: absolute;
             top: 20px;
             left: 20px;
             color: #ffffff;
-            font-size: 18px;
             font-weight: bold;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
         }
+        .hud-item {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            font-size: 16px;
+        }
+        .progress-bar {
+            width: 150px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .health-fill { background: linear-gradient(90deg, #ff4444, #ff6666); }
+        .stamina-fill { background: linear-gradient(90deg, #44ff44, #66ff66); }
+        .exp-fill { background: linear-gradient(90deg, #4444ff, #6666ff); }
+        
         .wind-indicator {
             position: absolute;
             top: 20px;
@@ -69,38 +94,92 @@
             color: #ffffff;
             font-size: 16px;
             text-align: center;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px;
-            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
         }
+        
         .upgrade-panel {
             position: absolute;
             bottom: 20px;
             left: 20px;
-            background: rgba(0, 0, 0, 0.4);
-            padding: 15px;
-            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 12px;
             border: 2px solid #ffd700;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        .upgrade-title {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 18px;
         }
         .upgrade-button {
             background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
             border: 2px solid #ffd700;
-            padding: 8px 12px;
-            margin: 5px;
-            border-radius: 6px;
+            padding: 10px 15px;
+            margin: 8px 5px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 14px;
             transition: all 0.3s;
+            font-weight: bold;
         }
         .upgrade-button:hover {
             background: linear-gradient(135deg, #764ba2, #667eea);
             transform: scale(1.05);
+            box-shadow
+: 0 4px 15px rgba(255, 215, 0, 0.4);
         }
         .upgrade-button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+            transform: none;
         }
+        
+        .level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            border: 3px solid #ffd700;
+            text-align: center;
+            display: none;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.8);
+        }
+        .level-complete h2 {
+            color: #ffd700;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        .level-complete p {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        .level-button {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            color: white;
+            border: 2px solid #ffd700;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .level-button:hover {
+            background: linear-gradient(135deg, #00cc00, #009900);
+            transform: scale(1.05);
+        }
+        
         .level-up {
             position: absolute;
             top: 50%;
@@ -122,32 +201,42 @@
 </head>
 <body>
     <div id="gameContainer">
-        <h1>🐉 Flying Adventure</h1>
-        <div class="info">Ride a magical dragon to deliver packages across floating islands while battling sky beasts and mastering wind currents!</div>
+        <h1>🐉 Flying Adventure - Multi-Level</h1>
+        <div class="info">Master the skies with your dragon! Deliver packages, battle sky beasts, and conquer multiple levels!</div>
         <canvas id="gameCanvas" width="1280" height="720"></canvas>
         
         <div class="hud">
-            <div>Score: <span id="score">0</span></div>
-            <div>Level: <span id="level">1</span></div>
-            <div>Stamina: <span id="stamina">100</span>%</div>
-            <div>Upgrade Points: <span id="upgradePoints">0</span></div>
+            <div class="hud-item">Score: <span id="score">0</span></div>
+            <div class="hud-item">Level: <span id="level">1</span> - <span id="levelName">Sky Islands</span></div>
+            <div class="hud-item">Health: <div class="progress-bar"><div class="progress-fill health-fill" id="healthBar" style="width: 100%"></div></div></div>
+            <div class="hud-item">Stamina: <div class="progress-bar"><div class="progress-fill stamina-fill" id="staminaBar" style="width: 100%"></div></div></div>
+            <div class="hud-item">EXP: <div class="progress-bar"><div class="progress-fill exp-fill" id="expBar" style="width: 0%"></div></div></div>
+            <div class="hud-item">Upgrade Points: <span id="upgradePoints">0</span></div>
         </div>
         
         <div class="wind-indicator">
-            <div>Wind Direction</div>
-            <div id="windArrow">➡️</div>
+            <div style="font-weight: bold; margin-bottom: 10px;">Wind System</div>
+            <div id="windArrow" style="font-size: 32px;">➡️</div>
             <div>Strength: <span id="windStrength">50</span></div>
         </div>
         
         <div class="upgrade-panel">
-            <div style="color: #ffd700; font-weight: bold; margin-bottom: 10px;">Upgrades</div>
-            <button class="upgrade-button" onclick="upgradeSpeed()">Speed (1 pt)</button>
-            <button class="upgrade-button" onclick="upgradeFire()">Fire (1 pt)</button>
-            <button class="upgrade-button" onclick="upgradeStamina()">Stamina (1 pt)</button>
+            <div class="upgrade-title">🔥 Dragon Upgrades</div>
+            <button class="upgrade-button" onclick="upgradeSpeed()">⚡ Speed (1 pt)</button>
+            <button class="upgrade-button" onclick="upgradeFire()">🔥 Fire (1 pt)</button>
+            <button class="upgrade-button" onclick="upgradeStamina()">💨 Stamina (1 pt)</button>
+            <button class="upgrade-button" onclick="upgradeHealth()">❤️ Health (1 pt)</button>
         </div>
         
         <div class="controls">
-            🎮 Controls: WASD/Arrow Keys to fly • Space to shoot fire • Collect packages • Battle sky beasts • Upgrade your dragon!
+            🎮 Controls: WASD/Arrow Keys to fly • Space to shoot fire • Collect packages • Battle sky beasts • Complete levels!
+        </div>
+        
+        <div id="levelCompletePanel" class="level-complete">
+            <h2>🎉 Level Complete!</h2>
+            <p id="levelCompleteMessage">Great job! Ready for the next challenge?</p>
+            <button class="level-button" onclick="nextLevel()">Next Level</button>
+            <button class="level-button" onclick="restartLevel()">Restart Level</button>
         </div>
         
         <div id="levelUpMessage" class="level-up" style="display: none;"></div>
@@ -162,15 +251,76 @@
         let level = 1;
         let experience = 0;
         let upgradePoints = 0;
+        let currentLevelIndex = 0;
         const canvasWidth = 1280;
         const canvasHeight = 720;
+        
+        // Level configurations
+        const levels = [
+            {
+                name: "Sky Islands",
+                packagesRequired: 3,
+                enemyCount: 2,
+                windMultiplier: 0.8,
+                backgroundColor: "#87CEEB",
+                islands: [
+                    { x: 300, y: 400, width: 200, height: 40 },
+                    { x: 600, y: 300, width: 200, height: 40 },
+                    { x: 900, y: 450, width: 200, height: 40 }
+                ],
+                enemies: [
+                    { x: 400, y: 200, type: 'serpent', behavior: 'patrol', health: 50 },
+                    { x: 700, y: 250, type: 'gryphon', behavior: 'chase', health: 80 }
+                ]
+            },
+            {
+                name: "Storm Peaks",
+                packagesRequired: 4,
+                enemyCount: 3,
+                windMultiplier: 1.2,
+                backgroundColor: "#6B8CAE",
+                islands: [
+                    { x: 250, y: 350, width: 200, height: 40 },
+                    { x: 500, y: 250, width: 200, height: 40 },
+                    { x: 750, y: 400, width: 200, height: 40 },
+                    { x: 1000, y: 300, width: 200, height: 40 }
+                ],
+                enemies: [
+                    { x: 350, y: 150, type: 'gryphon', behavior: 'chase', health: 80 },
+                    { x: 600, y: 200, type: 'shark', behavior: 'territorial', health: 150 },
+                    { x: 850, y: 250, type: 'gryphon', behavior: 'chase', health: 80 }
+                ]
+            },
+            {
+                name: "Dragon's Lair",
+                packagesRequired: 5,
+                enemyCount: 4,
+                windMultiplier: 1.5,
+                backgroundColor: "#4A5F7A",
+                islands: [
+                    { x: 200, y: 400, width: 200, height: 40 },
+                    { x: 400, y: 300, width: 200, height: 40 },
+                    { x: 600, y: 450, width: 200, height: 40 },
+                    { x: 800, y: 350, width: 200, height: 40 },
+                    { x: 1000, y: 400, width: 200, height: 40 }
+                ],
+                enemies: [
+                    { x: 300, y: 200, type: 'shark', behavior: 'territorial', health: 150 },
+                    { x: 500, y: 150, type: 'shark', behavior: 'territorial', health: 150 },
+                    { x: 700, y: 200, type: 'shark', behavior: 'territorial', health: 150 },
+                    { x: 900, y: 250, type: 'shark', behavior: 'territorial', health: 300 } // Boss
+                ]
+            }
+        ];
+        
+        let currentLevel = levels[0];
         
         // Wind system
         let windDirection = { x: 1, y: 0 };
         let windStrength = 50;
         let windChangeTimer = 0;
         
-        // Dragon player
+        // Enhanced dragon player
         let dragon = {
             x: 100,
             y: 300,
@@ -182,11 +332,14 @@
             fireDamage: 25,
             stamina: 100,
             maxStamina: 100,
+            health: 100,
+            maxHealth: 100,
             speedLevel: 1,
             fireLevel: 1,
             staminaLevel: 1,
-            color: '#4a9eff',
-            rotation: 0
+            healthLevel: 1,
+            rotation: 0,
+            wingAnimation: 0
         };
         
         // Game objects
@@ -195,6 +348,10 @@
         let islands = [];
         let enemies = [];
         let particles = [];
+        
+        // Level progress
+        let packagesCollected = 0;
+        let enemiesDefeated = 0;
         
         // Input handling
         const keys = {};
@@ -208,21 +365,43 @@
             keys[e.key.toLowerCase()] = false;
         });
         
-        // Initialize game objects
-        function initializeGame() {
-            // Create floating islands
-            islands = [
-                { x: 300, y: 400, width: 200, height: 40, hasPackage: true },
-                { x: 600, y: 300, width: 200, height: 40, hasPackage: true },
-                { x: 900, y: 450, width: 200, height: 40, hasPackage: true }
-            ];
+        // Initialize current level
+        function initializeLevel(levelIndex) {
+            currentLevel = levels[levelIndex];
+            currentLevelIndex = levelIndex;
+            packagesCollected = 0;
+            enemiesDefeated = 0;
             
-            // Create sky beasts
-            enemies = [
-                { x: 400, y: 200, width: 35, height: 25, health: 50, maxHealth: 50, speed: 80, damage: 15, type: 'serpent', color: '#00ffff', behavior: 'patrol', direction: 1, patrolStart: 400, patrolDistance: 100 },
-                { x: 700, y: 250, width: 35, height: 25, health: 80, maxHealth: 80, speed: 120, damage: 20, type: 'gryphon', color: '#ff8800', behavior: 'chase', direction: -1, patrolStart: 700, patrolDistance: 100 },
-                { x: 1000, y: 350, width: 35, height: 25, health: 200, maxHealth: 200, speed: 60, damage: 30, type: 'shark', color: '#ff0000', behavior: 'territorial', direction: 1, patrolStart: 1000, patrolDistance: 100 }
-            ];
+            // Clear existing objects
+            islands = [];
+            enemies = [];
+            packages = [];
+            fireballs = [];
+            
+            // Create islands
+            currentLevel.islands.forEach(islandData => {
+                islands.push({
+                    ...islandData,
+                    hasPackage: true
+                });
+            });
+            
+            // Create enemies
+            currentLevel.enemies.forEach(enemyData => {
+                enemies.push({
+                    ...enemyData,
+                    width: 35,
+                    height: 25,
+                    maxHealth: enemyData.health,
+                    speed: enemyData.type === 'serpent' ? 80 : enemyData.type === 'gryphon' ? 120 : 60,
+                    damage: enemyData.type === 'serpent' ? 15 : enemyData.type === 'gryphon' ? 20 : 30,
+                    color: enemyData.type === 'serpent' ? '#00ffff' : enemyData.type === 'gryphon' ? '#ff8800' : '#ff0000',
+                    direction: 1,
+                    patrolStart: enemyData.x,
+                    patrolDistance: 100,
+                    isAggroed: false
+                });
+            });
             
             // Spawn packages on islands
             islands.forEach(island => {
@@ -238,19 +417,20 @@
                     });
                 }
             });
+            
+            // Update UI
+            document.getElementById('level').textContent = levelIndex + 1;
+            document.getElementById('levelName').textContent = currentLevel.name;
         }
         
         function updateWind(deltaTime) {
             windChangeTimer += deltaTime;
             if (windChangeTimer >= 5) {
-                // Change wind direction and strength
                 const angle = Math.random() * Math.PI * 2;
                 windDirection.x = Math.cos(angle);
                 windDirection.y = Math.sin(angle);
-                windStrength = 20 + Math.random() * 80;
+                windStrength = (20 + Math.random() * 80) * currentLevel.windMultiplier;
                 windChangeTimer = 0;
-                
-                // Update UI
                 updateWindIndicator();
             }
         }
@@ -259,7 +439,6 @@
             const arrow = document.getElementById('windArrow');
             const strength = document.getElementById('windStrength');
             
-            // Calculate arrow rotation
             const angle = Math.atan2(windDirection.y, windDirection.x);
             const arrows = ['➡️', '↗️', '⬆️', '↖️', '⬅️', '↙️', '⬇️', '↘️'];
             const arrowIndex = Math.round((angle + Math.PI) / (Math.PI / 4)) % 8;
@@ -267,7 +446,6 @@
             
             strength.textContent = Math.round(windStrength);
             
-            // Color based on strength
             if (windStrength < 40) {
                 arrow.style.color = '#00ff00';
             } else if (windStrength < 70) {
@@ -324,8 +502,20 @@
             dragon.x = Math.max(30, Math.min(canvasWidth - 30, dragon.x));
             dragon.y = Math.max(30, Math.min(canvasHeight - 30, dragon.y));
             
+            // Update wing animation
+            dragon.wingAnimation += deltaTime * 5;
+            
             // Update UI
-            document.getElementById('stamina').textContent = Math.round(dragon.stamina);
+            updateHUD();
+        }
+        
+        function updateHUD() {
+            document.getElementById('staminaBar').style.width = (dragon.stamina / dragon.maxStamina * 100) + '%';
+            document.getElementById('healthBar').style.width = (dragon.health / dragon.maxHealth * 100) + '%';
+            
+            const expNeeded = level * 200;
+            const expProgress = (experience % expNeeded) / expNeeded * 100;
+            document.getElementById('expBar').style.width = expProgress + '%';
         }
         
         function shootFireball() {
@@ -346,16 +536,16 @@
                 fireball.x += fireball.velocityX * deltaTime;
                 fireball.lifetime -= deltaTime;
                 
-                // Check collisions with enemies
                 for (let enemy of enemies) {
                     if (enemy.health > 0 && checkCollision(fireball, enemy)) {
                         enemy.health -= fireball.damage;
                         if (enemy.health <= 0) {
                             score += 50;
                             experience += 100;
+                            enemiesDefeated++;
                             checkLevelUp();
                         }
-                        return false; // Remove fireball
+                        return false;
                     }
                 }
                 
@@ -392,11 +582,9 @@
                         break;
                 }
                 
-                // Check collision with dragon
                 if (checkCollision(dragon, enemy)) {
-                    // Dragon takes damage (simplified for HTML version)
-                    dragon.stamina -= enemy.damage * deltaTime * 60;
-                    dragon.stamina = Math.max(0, dragon.stamina);
+                    dragon.health -= enemy.damage * deltaTime * 60;
+                    dragon.health = Math.max(0, dragon.health);
                 }
             });
         }
@@ -405,19 +593,56 @@
             packages.forEach(package => {
                 if (package.collected) return;
                 
-                // Animate glow
                 package.glow = (package.glow + deltaTime * 3) % (Math.PI * 2);
                 
-                // Check collection
                 if (checkCollision(dragon, package)) {
                     package.collected = true;
                     score += 100;
                     experience += 50;
                     upgradePoints += 1;
+                    packagesCollected++;
                     checkLevelUp();
+                    checkLevelCompletion();
                     updateUI();
                 }
             });
+        }
+        
+        function checkLevelCompletion() {
+            if (packagesCollected >= currentLevel.packagesRequired) {
+                showLevelComplete();
+            }
+        }
+        
+        function showLevelComplete() {
+            const panel = document.getElementById('levelCompletePanel');
+            panel.style.display = 'block';
+            setTimeout(() => {
+                panel.style.opacity = '1';
+            }, 100);
+        }
+        
+        function hideLevelComplete() {
+            const panel = document.getElementById('levelCompletePanel');
+            panel.style.display = 'none';
+            panel.style.opacity = '0';
+        }
+        
+        function nextLevel() {
+            if (currentLevelIndex < levels.length - 1) {
+                initializeLevel(currentLevelIndex + 1);
+                hideLevelComplete();
+            } else {
+                // Game completed
+                alert('🎉 Congratulations! You completed all levels!');
+                initializeLevel(0); // Restart from level 1
+                hideLevelComplete();
+            }
+        }
+        
+        function restartLevel() {
+            initializeLevel(currentLevelIndex);
+            hideLevelComplete();
         }
         
         function checkCollision(rect1, rect2) {
@@ -448,7 +673,6 @@
         
         function updateUI() {
             document.getElementById('score').textContent = score;
-            document.getElementById('level').textContent = level;
             document.getElementById('upgradePoints').textContent = upgradePoints;
         }
         
@@ -478,16 +702,36 @@
             }
         }
         
+        function upgradeHealth() {
+            if (upgradePoints > 0) {
+                upgradePoints--;
+                dragon.healthLevel++;
+                dragon.maxHealth += 25;
+                dragon.health = dragon.maxHealth;
+                updateUI();
+            }
+        }
+        
         function render() {
-            // Clear canvas with sky gradient
+            // Dynamic background based on level
             const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
-            gradient.addColorStop(0, '#87CEEB');
-            gradient.addColorStop(0.5, '#98D8E8');
-            gradient.addColorStop(1, '#B0E0E6');
+            if (currentLevel.backgroundColor === "#87CEEB") {
+                gradient.addColorStop(0, '#87CEEB');
+                gradient.addColorStop(0.5, '#98D8E8');
+                gradient.addColorStop(1, '#B0E0E6');
+            } else if (currentLevel.backgroundColor === "#6B8CAE") {
+                gradient.addColorStop(0, '#6B8CAE');
+                gradient.addColorStop(0.5, '#7D9FC1');
+                gradient.addColorStop(1, '#8FB2D4');
+            } else {
+                gradient.addColorStop(0, '#4A5F7A');
+                gradient.addColorStop(0.5, '#5C718C');
+                gradient.addColorStop(1, '#6E839E');
+            }
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvasWidth, canvasHeight);
             
-            // Draw clouds (simple background)
+            // Draw clouds
             ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
             for (let i = 0; i < 5; i++) {
                 const x = (i * 250 + Date.now() * 0.01) % (canvasWidth + 100) - 50;
@@ -499,7 +743,7 @@
                 ctx.fill();
             }
             
-            // Draw floating islands
+            // Draw islands
             islands.forEach(island => {
                 ctx.fillStyle = '#4a7c4e';
                 ctx.fillRect(island.x - island.width/2, island.y, island.width, island.height);
@@ -512,14 +756,12 @@
             packages.forEach(package => {
                 if (package.collected) return;
                 
-                // Glow effect
                 const glowSize = 25 + Math.sin(package.glow) * 5;
                 ctx.fillStyle = `rgba(255, 215, 0, ${0.3 + Math.sin(package.glow) * 0.2})`;
                 ctx.beginPath();
                 ctx.arc(package.x, package.y, glowSize, 0, Math.PI * 2);
                 ctx.fill();
                 
-                // Package
                 ctx.fillStyle = '#ffd700';
                 ctx.fillRect(package.x - 10, package.y - 10, 20, 20);
                 ctx.strokeStyle = '#ff8800';
@@ -534,7 +776,6 @@
                 ctx.fillStyle = enemy.color;
                 ctx.fillRect(enemy.x - enemy.width/2, enemy.y - enemy.height/2, enemy.width, enemy.height);
                 
-                // Health bar
                 const healthPercent = enemy.health / enemy.maxHealth;
                 ctx.fillStyle = '#ff0000';
                 ctx.fillRect(enemy.x - 20, enemy.y - enemy.height/2 - 10, 40, 4);
@@ -549,46 +790,63 @@
                 ctx.arc(fireball.x, fireball.y, 8, 0, Math.PI * 2);
                 ctx.fill();
                 
-                // Fire trail
                 ctx.fillStyle = 'rgba(255, 100, 0, 0.5)';
                 ctx.beginPath();
                 ctx.arc(fireball.x - 10, fireball.y, 6, 0, Math.PI * 2);
                 ctx.fill();
             });
             
-            // Draw dragon
+            // Draw enhanced dragon
             ctx.save();
             ctx.translate(dragon.x, dragon.y);
             ctx.rotate(dragon.rotation);
             
             // Dragon body
-            ctx.fillStyle = dragon.color;
+            ctx.fillStyle = '#334466';
             ctx.fillRect(-30, -20, 60, 40);
             
-            // Dragon wings
+            // Animated wings
+            const wingFlap = Math.sin(dragon.wingAnimation) * 0.3;
             ctx.fillStyle = 'rgba(74, 158, 255, 0.7)';
+            
+            // Left wing
+            ctx.save();
+            ctx.rotate(-wingFlap);
             ctx.beginPath();
             ctx.moveTo(-30, 0);
             ctx.lineTo(-50, -15);
             ctx.lineTo(-45, 5);
             ctx.closePath();
             ctx.fill();
+            ctx.restore();
             
+            // Right wing
+            ctx.save();
+            ctx.rotate(wingFlap);
             ctx.beginPath();
             ctx.moveTo(30, 0);
             ctx.lineTo(50, -15);
             ctx.lineTo(45, 5);
             ctx.closePath();
             ctx.fill();
+            ctx.restore();
+            
+            // Dragon head
+            ctx.fillStyle = '#223355';
+            ctx.fillRect(20, -10, 15, 20);
+            
+            // Dragon tail
+            ctx.fillStyle = '#445577';
+            ctx.fillRect(-45, -5, 20, 10);
             
             ctx.restore();
             
-            // Draw stamina bar above dragon
-            const staminaPercent = dragon.stamina / dragon.maxStamina;
+            // Draw health bar above dragon
+            const healthPercent = dragon.health / dragon.maxHealth;
             ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
             ctx.fillRect(dragon.x - 25, dragon.y - 35, 50, 6);
-            ctx.fillStyle = staminaPercent > 0.3 ? '#00ff00' : '#ff0000';
-            ctx.fillRect(dragon.x - 25, dragon.y - 35, 50 * staminaPercent, 6);
+            ctx.fillStyle = healthPercent > 0.3 ? '#00ff00' : '#ff0000';
+            ctx.fillRect(dragon.x - 25, dragon.y - 35, 50 * healthPercent, 6);
         }
         
         let lastTime = 0;
@@ -607,12 +865,12 @@
         }
         
         // Initialize and start game
-        initializeGame();
+        initializeLevel(0);
         updateUI();
         updateWindIndicator();
         gameLoop(0);
         
-        console.log('🐉 Flying Adventure loaded successfully!');
+        console.log('🐉 Flying Adventure - Multi-Level loaded successfully!');
     </script>
 </body>
 </html>
