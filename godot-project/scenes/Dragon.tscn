@@ -1,23 +1,82 @@
-[gd_scene load_steps=4 format=3 uid="uid://dragon_scene"]
+[gd_scene load_steps=6 format=3 uid="uid://dragon_scene_enhanced"]
 
 [ext_resource type="Script" path="res://scripts/Dragon.gd" id="1_dragon"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
-size = Vector2(40, 30)
+size = Vector2(50, 35)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 15.0
 
+[sub_resource type="CPUParticles2D" id="CPUParticles2D_1"]
+emitting = false
+amount = 20
+lifetime = 0.5
+direction = 0.0
+spread = 30.0
+initial_velocity_min = 50.0
+initial_velocity_max = 100.0
+angular_velocity = 57.2958
+orbit_velocity = 0.0
+orbit_radial_accel = 0.0
+orbit_tangential_accel = 0.0
+radial_accel = 0.0
+tangential_accel = 0.0
+damping = 5.0
+scale = 0.2
+scale_random = 0.2
+color = Color(1, 0.470588, 0, 1)
+color_ramp = null
+
 [node name="Dragon" type="CharacterBody2D"]
 script = ExtResource("1_dragon")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="DragonBody" type="Sprite2D" parent="."]
 modulate = Color(0.298039, 0.627451, 1, 1)
+scale = Vector2(2, 1.5)
+texture_filter = 1
+
+[node name="LeftWing" type="Sprite2D" parent="."]
+modulate = Color(0.298039, 0.627451, 0.8, 1)
+position = Vector2(-20, 0)
 scale = Vector2(1.5, 1)
+texture_filter = 1
+
+[node name="RightWing" type="Sprite2D" parent="."]
+modulate = Color(0.298039, 0.627451, 0.8, 1)
+position = Vector2(20, 0)
+scale = Vector2(1.5, 1)
+texture_filter = 1
+
+[node name="Head" type="Sprite2D" parent="."]
+modulate = Color(0.4, 0.7, 1, 1)
+position = Vector2(25, 0)
+scale = Vector2(0.8, 0.8)
 texture_filter = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_1")
+
+[node name="FireParticles" type="CPUParticles2D" parent="."]
+position = Vector2(30, 0)
+emitting = false
+amount = 15
+lifetime = 0.3
+direction = 0.0
+spread = 20.0
+initial_velocity_min = 80.0
+initial_velocity_max = 120.0
+angular_velocity = 0.0
+orbit_velocity = 0.0
+orbit_radial_accel = 0.0
+orbit_tangential_accel = 0.0
+radial_accel = 0.0
+tangential_accel = 0.0
+damping = 10.0
+scale = 0.3
+scale_random = 0.1
+color = Color(1, 0.470588, 0, 1)
+color_ramp = null
 
 [node name="FireCooldown" type="Timer" parent="."]
 wait_time = 0.5
@@ -25,6 +84,10 @@ one_shot = true
 
 [node name="StaminaRegen" type="Timer" parent="."]
 wait_time = 1.0
+autostart = true
+
+[node name="HealthRegen" type="Timer" parent="."]
+wait_time = 2.0
 autostart = true
 
 [node name="FireZone" type="Area2D" parent="."]
